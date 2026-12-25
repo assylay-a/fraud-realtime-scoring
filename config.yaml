@@ -1,0 +1,28 @@
+# Settings. Dates are inclusive.
+download: https://www.kaggle.com/api/v1/datasets/download/ealtman2019/credit-card-transactions
+files:
+  raw_transactions: credit_card_transactions-ibm_v2.csv
+  raw_cards: sd254_cards.csv
+  raw_users: sd254_users.csv
+
+features_from: 2018-01-01
+# Fraud is assumed to be confirmed this many days after the payment.
+label_delay_days: 30
+
+# The model learns from `train`, its limits are set on `tune`, and nothing from
+# `test` is used for either. December 2018 is skipped because its fraud would
+# not have been confirmed by 1 January. Labels stop after 27 October 2019.
+windows:
+  train: [2018-01-01, 2018-08-31]
+  tune: [2018-09-01, 2018-11-30]
+  test: [2019-01-01, 2019-10-27]
+
+# The month that is sent through the running service.
+replay: [2019-09-01, 2019-09-30]
+
+limits:
+  # Share of payments that may be reviewed or declined. An assumption to agree
+  # with the bank's fraud team.
+  alert_budget: 0.0025
+  # Decline only where at least this share of such payments was fraud in `tune`.
+  decline_precision: 0.9

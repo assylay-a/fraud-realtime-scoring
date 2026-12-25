@@ -1,0 +1,23 @@
+# Rules on the same inputs as the model, chosen in the fraud-data-integration
+# project on January to August 2018.
+#
+# While the model works they only watch: a hit is recorded but changes nothing.
+# If the model fails, a hit sends the payment to review.
+#
+# A rule fires when every condition is true. A missing input never fires.
+rules:
+  - id: risky_merchant_rate
+    description: At least 20% of this merchant's recent payments were confirmed fraud
+    when:
+      - [merchant_frauds_60d, ">=", 3]
+      - [merchant_fraud_rate_60d, ">=", 0.2]
+  - id: foreign_amount
+    description: Payment of 400 or more outside the US
+    when:
+      - [is_foreign, "==", true]
+      - [amount, ">=", 400]
+  - id: foreign_risky_merchant
+    description: Foreign merchant with at least 5 confirmed frauds in 60 days
+    when:
+      - [is_foreign, "==", true]
+      - [merchant_frauds_60d, ">=", 5]
